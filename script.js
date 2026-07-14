@@ -1,22 +1,45 @@
+/*
+Game States
+
+waiting    - Waiting for the player to start
+countdown  - Random delay before the screen changes
+ready      - Screen is green; measure reaction time
+finished   - Show results and wait to restart
+*/
+
+
+// Get references to the main game area and message text
 const game = document.getElementById("game");
 const message = document.getElementById("message");
+const bestScore = document.getElementById("best-score");
 
+// Variables used to track the game's timing
 let startTime;
 let timeoutID;
+let waitingAnimation;
 
+// Stores the fastest reaction time of the current session
+let bestTime = null;
+
+
+// Tracks the stages of the game
+// waiting -> countdown -> ready -> finished
 let gameState = "waiting";
 
+// Listen for mouse clicks or keyboard presses
 game.addEventListener("click", handleInput);
-
 document.addEventListener("keydown", handleInput);
 
+
+// Starts a new round by showing the red screen and
+// waiting a random amount of time before turning green.
 function startGame(){
 
     gameState = "countdown";
 
     game.style.background = "red";
 
-    message.textContent = "Wait for Green...";
+    animateWaiting();
 
     const delay = Math.random() * 10000 + 5000;
 
@@ -24,7 +47,10 @@ function startGame(){
 
 }
 
-function makeGreen(){
+// Turns the screen green and starts the reaction timer.
+function makeGreen() {
+
+    clearInterval(waitingAnimation);
 
     gameState = "ready";
 
@@ -36,55 +62,92 @@ function makeGreen(){
 
 }
 
-function finishGame(){
+// Calculates and displays the player's reaction time.
+function finishGame() {
 
     const endTime = performance.now();
-
     const reaction = endTime - startTime;
 
     gameState = "finished";
 
-    message.textContent =
-        `Reaction Time: ${reaction.toFixed(0)} ms
+    // Update the best time if this is the first game
+    // or if the player achieved a faster reaction.
+    if (bestTime === null || reaction < bestTime) {
+        bestTime = reaction;
+    }
+
+message.textContent =
+`Reaction Time: ${reaction.toFixed(0)} ms
 
 Click to play again.`;
 
+bestScore.textContent =
+`Best Time: ${bestTime.toFixed(0)} ms`;
 }
 
+
+// Handles every mouse click or key press depending
+// on the current state of the game.
 function handleInput(){
 
+    // Start a new game
     if(gameState === "waiting"){
 
         startGame();
         return;
     }
 
-    if(gameState === "countdown"){
+    // Player clicks too early
+    if (gameState === "countdown") {
 
-        clearTimeout(timeoutID);
+         clearTimeout(timeoutID);
+         clearInterval(waitingAnimation);
 
-        message.textContent =
-            "Too Soon! Click to try again.";
+        message.textContent = "Too Soon! Click to try again.";
 
         gameState = "waiting";
 
         return;
+
     }
 
+    // Player reacted after the screen turned green
     if(gameState === "ready"){
 
         finishGame();
         return;
     }
 
-    if(gameState === "finished"){
+    // Reset the game for another round
+    if (gameState === "finished") {
 
-        gameState = "waiting";
+    clearInterval(waitingAnimation);
 
-        game.style.background = "red";
+    gameState = "waiting";
 
-        message.textContent = "Click anywhere to begin";
+    game.style.background = "red";
+
+    message.textContent = "Click anywhere to begin";
+
+    return;
     }
+}
+
+
+function animateWaiting() {
+
+    clearInterval(waitingAnimation);
+
+    let dots = 0;
+
+    waitingAnimation = setInterval(() => {
+
+        dots = (dots + 1) % 4;
+
+        message.textContent = "Click on Green" + ".".repeat(dots);
+
+    }, 500);
 
 }
+
 
