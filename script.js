@@ -12,6 +12,7 @@ finished   - Show results and wait to restart
 const game = document.getElementById("game");
 const message = document.getElementById("message");
 const bestScore = document.getElementById("best-score");
+const rating = document.getElementById("rating");
 
 // Variables used to track the game's timing
 let startTime;
@@ -41,9 +42,11 @@ function startGame(){
 
     animateWaiting();
 
-    const delay = Math.random() * 10000 + 5000;
+    const delay = Math.random() * 5000 + 3000;
 
     timeoutID = setTimeout(makeGreen, delay);
+
+    rating.textContent = "";
 
 }
 
@@ -67,6 +70,8 @@ function finishGame() {
 
     const endTime = performance.now();
     const reaction = endTime - startTime;
+
+    rating.textContent = getRating(reaction);
 
     gameState = "finished";
 
@@ -150,4 +155,33 @@ function animateWaiting() {
 
 }
 
+// Returns a rating based on the player's reaction time.
+function getRating(reaction){
+
+    if(reaction < 150){
+        return "You're not real";
+    }
+
+    if(reaction < 200){
+        return "Like A Mongoose";
+    }
+
+    if(reaction < 250){
+        return "Your dad is proud of you";
+    }
+
+    if(reaction < 300){
+        return "Getting there";
+    }
+
+    if(reaction < 350){
+        return "Pretty basic";
+    }
+
+    if(reaction < 400){
+        return "Yikes. Rather Slow";
+    }
+
+    return " WAKE UP! Are you alive?";
+}
 

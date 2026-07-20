@@ -53,3 +53,9 @@ h1{
     font-size:1.5rem;
     opacity:.8;
 }
+
+#rating{
+    margin-top:20px;
+    font-size:2rem;
+    font-weight:bold;
+}
